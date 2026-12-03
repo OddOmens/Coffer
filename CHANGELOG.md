@@ -4,6 +4,10 @@ All notable changes to Coffer. Versions follow [semantic versioning](https://sem
 
 ## [Unreleased]
 
+### Security
+
+- **Outgoing mail now requires TLS 1.3.** The connection to your mail server uses TLS 1.3, which brings the hybrid post-quantum key exchange (X25519 + ML-KEM-768). Mail servers that only speak TLS 1.2 or older can no longer be used.
+
 ## [0.4.0] - 2026-11-25
 
 ### Added

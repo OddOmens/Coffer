@@ -133,7 +133,9 @@ func Send(ctx context.Context, c Config, msg Message) error {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	hostport := net.JoinHostPort(c.Host, strconv.Itoa(c.Port))
-	tlsCfg := &tls.Config{ServerName: c.Host, MinVersion: tls.VersionTLS12}
+	// TLS 1.3 only: it is the version that carries the hybrid post-quantum key
+	// exchange (X25519MLKEM768), which Go offers by default.
+	tlsCfg := &tls.Config{ServerName: c.Host, MinVersion: tls.VersionTLS13}
 	var conn net.Conn
 	d := &net.Dialer{}
 	if c.Security == "tls" {
