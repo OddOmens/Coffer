@@ -1,8 +1,105 @@
+<div align="center">
+
+<img src="docs/icon.svg" alt="" width="104" height="104">
+
 # Coffer
 
-A fast, locked-down, self-hosted file browser for creative teams. Browse, preview, edit and share files from any browser, install it as an app (PWA, macOS, Linux), mount it in Finder, Explorer or Nautilus, and work on the same files from After Effects over SMB.
+**A fast, locked-down, self-hosted file browser for creative teams.**
 
-Coffer is one of three self-hosted apps from Odd Omens that are made to work together: [Quire](https://github.com/OddOmens/Quire) for notes and documents, **Coffer** for files, and [Docket](https://github.com/OddOmens/Docket) for tracking work. Quire backs itself up into Coffer.
+Browse, preview, edit and share files from any browser, mount them in Finder or Explorer,<br>
+and work on the same files from After Effects over SMB.
+
+[![Latest release](https://img.shields.io/github/v/release/OddOmens/Coffer?sort=semver&color=000000&label=release)](https://github.com/OddOmens/Coffer/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/OddOmens/Coffer/ci.yml?branch=main&label=CI)](https://github.com/OddOmens/Coffer/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-000000)](LICENSE)
+[![Container image](https://img.shields.io/badge/ghcr.io-oddomens%2Fcoffer-000000?logo=docker&logoColor=white)](https://github.com/OddOmens/Coffer/pkgs/container/coffer)
+
+[Quick start](#quick-start) · [Features](#features) · [Desktop access](#desktop-access) · [Sharing](#sharing-publicly) · [Backups](#backups) · [Security](#security) · [Changelog](CHANGELOG.md)
+
+<br>
+
+<img src="docs/screenshots/files.png" alt="Coffer's file browser: a sidebar of drives and a folder of project files with thumbnails" width="900">
+
+</div>
+
+<br>
+
+## Why Coffer
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**📁 All your storage in one place**<br>
+Local folders and S3, R2 or Backblaze B2 buckets side by side, with instant search across every drive and previews of ProRes, HEVC, RAW, Office and PDF files.
+
+</td>
+<td width="50%" valign="top">
+
+**🔗 Sharing built for client work**<br>
+Links by email with no accounts, send and request files, timecoded review and approval, version stacks, galleries, watermarks and per-link limits.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**🎬 Made for editors**<br>
+SMB for After Effects on the LAN, WebDAV for Finder, Explorer and rclone, file locks, and desktop apps for macOS and Linux.
+
+</td>
+<td valign="top">
+
+**🔒 Locked down by default**<br>
+Encrypted buckets (AES-256-GCM), Argon2id and two-factor sign-in, a separate listener for share links, strict CSP, and a distroless, read-only, non-root container.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**🗄️ Backups that restore**<br>
+Nightly, deduplicated, versioned backups to another drive, snapshots you can browse and play from, and a copy of Coffer itself in every run.
+
+</td>
+<td valign="top">
+
+**📈 Runs itself**<br>
+Health alerts by notification and email, a live monitoring page, Prometheus metrics, daily tidy-up, and an in-app notice when a release is out.
+
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/share.png" alt="The share dialog with link presets and per-link options"></td>
+<td width="50%"><img src="docs/screenshots/preview.png" alt="Previewing a photo from a project folder"></td>
+</tr>
+<tr>
+<td align="center"><sub>Share links with presets, passwords, expiry and email access</sub></td>
+<td align="center"><sub>Previews for photos, video, Office files and PDFs</sub></td>
+</tr>
+</table>
+
+### One family of apps
+
+Coffer is one of three self-hosted apps from Odd Omens that are made to work together.
+
+| | App | For |
+| :---: | --- | --- |
+| 📝 | [**Quire**](https://github.com/OddOmens/Quire) | Notes and documents, as plain Markdown files. Quire backs itself up into Coffer. |
+| 🗄️ | **Coffer** | Files, sharing and backups (you are here) |
+| ✅ | [**Docket**](https://github.com/OddOmens/Docket) | Tracking the work on all your products, with an MCP server for AI assistants |
+
+**You need** Docker with Compose on a Linux machine (x86-64 or ARM64). Coffer is built for small teams on their own server: one admin, many users, and share links for clients. Built with Go 1.27 and React + [shadcn/ui](https://ui.shadcn.com); the image is about 33 MB.
+
+## Features
+
+<details>
+<summary><b>The full feature list</b></summary>
+
+<br>
 
 - **Multiple drives.** Local folders and S3-compatible buckets (Cloudflare R2, AWS S3, Backblaze B2, MinIO) side by side, with the same browsing, previews and sharing. R2 drives can serve downloads straight from the bucket edge.
 - **Instant search.** Every drive is indexed (SQLite FTS5 trigram), so substring search returns results as you type, across all drives, filtered by type. Press ⌘K / Ctrl K anywhere.
@@ -46,11 +143,10 @@ Coffer is one of three self-hosted apps from Odd Omens that are made to work tog
 - **Monitoring and updates.** A live dashboard (requests, bandwidth, CPU, memory, drives, sessions, link activity), Prometheus `/metrics`, and an in-app notice when a new release is out.
 - **Customisable.** Name, logo, accent colour and sign-in message. Light and dark themes, compact or comfortable density, list or grid, per-user accent and page size.
 
-Built with Go 1.27 and React + [shadcn/ui](https://ui.shadcn.com). The image is about 33 MB.
-
-**You need** Docker with Compose on a Linux machine (x86-64 or ARM64). Coffer is built for small teams on their own server: one admin, many users, and share links for clients.
+</details>
 
 ---
+
 
 ## Quick start
 
@@ -104,6 +200,8 @@ Every drive is indexed in the background (local drives every 15 minutes, buckets
 ## Email
 
 Invitations, sign-in codes for links and email notifications need an SMTP server. Set it in **App settings → Email** and press **Send test email**.
+
+The mail server must support **TLS 1.3** (implicit TLS on 465 or STARTTLS on 587). Coffer refuses older TLS, so mail travels with the hybrid post-quantum key exchange (X25519 + ML-KEM-768) whenever the server offers it. Servers that only speak TLS 1.2 can't be used.
 
 - **Proton:** some paid plans with a custom domain can create SMTP tokens (Proton Mail → Settings → IMAP/SMTP). If yours can, use `smtp.protonmail.ch`, port 587, STARTTLS, your address as the username and the token as the password.
 - Any transactional provider works too (Postmark, Resend, Amazon SES, Mailgun…).
@@ -213,6 +311,21 @@ Run `docker compose pull && docker compose up -d` (or `git pull && docker compos
 `COFFER_VERSION` in `.env` picks the image tag: `latest`, an exact version such as `0.3.0`, or `0.3` to only take 0.3.x fixes. Release notes are in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/OddOmens/Coffer/releases), which also has the desktop apps.
 
 ## Security
+
+### What's encrypted, and how
+
+| Where | How |
+| --- | --- |
+| **Browser ↔ Coffer** | Whatever you put in front of it. Coffer speaks plain HTTP inside the container and expects HTTPS from your proxy, tunnel or VPN. Use one that negotiates **TLS 1.3**: current Go, Caddy, Tailscale Serve and Cloudflare all offer the hybrid post-quantum key exchange **X25519MLKEM768** to browsers that support it. Don't expose 8080 or 8081 to the internet as plain HTTP. |
+| **Coffer → mail server** | TLS 1.3 only, with the server name verified; X25519MLKEM768 when the server supports it. |
+| **Coffer → S3, R2, B2** | HTTPS, and for [encrypted buckets](#encrypted-buckets) every file is sealed first with **AES-256-GCM** (per-file keys from a random 256-bit drive key via HKDF-SHA256). The provider only stores ciphertext. |
+| **At rest on the server** | Secrets Coffer has to reuse (bucket secret keys, drive keys, the SMTP password, two-factor seeds, share-link tokens) are sealed with AES-256-GCM under a key derived from the instance key (`secret.key`). Files on local drives are stored as they are: use disk encryption (LUKS, FileVault) if the machine itself could be taken. |
+| **Passwords** | Argon2id for account and link passwords. Session and app-password tokens are random and stored only as hashes. |
+| **SMB** | SMB3 with NTLMv2. Set `SMB_ENCRYPT=required` to make every client encrypt (AES). Keep it on the LAN or VPN. |
+
+Everything Coffer encrypts itself uses symmetric 256-bit keys, which are not threatened by known quantum attacks; the key exchanges that are (TLS) use the post-quantum hybrid where both sides support it.
+
+### Protections
 
 - **Filesystem confinement:** every local operation goes through Go's [`os.Root`](https://pkg.go.dev/os#Root); `../`, absolute paths and escaping symlinks can't leave a drive. User places, grants and share roots are enforced on top, and grants are re-validated against the granter on every request.
 - **Separate public surface:** port 8081 only has share routes.
