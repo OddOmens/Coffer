@@ -4,9 +4,27 @@ All notable changes to Coffer. Versions follow [semantic versioning](https://sem
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-04
+
 ### Security
 
 - **Outgoing mail now requires TLS 1.3.** The connection to your mail server uses TLS 1.3, which brings the hybrid post-quantum key exchange (X25519 + ML-KEM-768). Mail servers that only speak TLS 1.2 or older can no longer be used.
+- **React Router 8.5.3** fixes a denial of service through route-manifest path expansion ([GHSA-2rq8-3rm6-2w8f](https://github.com/advisories/GHSA-2rq8-3rm6-2w8f)) and prototype pollution in its turbo-stream deserializer ([GHSA-qhgm-jj2j-75wj](https://github.com/advisories/GHSA-qhgm-jj2j-75wj)).
+- **DOMPurify 3.5.0**, which sanitises Office and Markdown previews, fixes two `SAFE_FOR_TEMPLATES` bypasses ([GHSA-qm7q-q8h9-jg8q](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q), [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j)). Coffer doesn't use that mode, so it wasn't affected, but the fixed version is in.
+- **cross-spawn 7.1.1** in the frontend build tooling fixes two Windows command and argument injection issues ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh)). It only runs while building, never in the server.
+- **Desktop app:** the `cookie` crate 0.18.3 fixes private-cookie nonces that could repeat in processes that fork ([GHSA-8wcq-xq25-7fhm](https://github.com/advisories/GHSA-8wcq-xq25-7fhm)).
+
+### Changed
+
+- Images are built on Alpine 3.24 (media worker and Samba).
+- Go modules: `golang.org/x/crypto` 0.59.0, `golang.org/x/image` 0.48.0, `golang.org/x/net` 0.62.0, `modernc.org/sqlite` 1.63.0.
+- Frontend: minor and patch updates (CodeMirror, TanStack Query, Tailwind CSS 4.3.5, Vite 8.4, lucide-react, marked, recharts and others).
+- Desktop app: Tauri plugin and `url` updates.
+- The optional Cloudflare Tunnel uses `cloudflared` 2026.11.2.
+
+### Docs
+
+- A new README: highlights, screenshots, the app family, and a plain table of what Coffer encrypts and how, including where post-quantum key exchange applies.
 
 ## [0.4.0] - 2026-11-25
 
@@ -130,5 +148,6 @@ The first public release.
 - Monitoring dashboard, Prometheus `/metrics`, audit log, and an in-app notice when a new release is out.
 - Images for x86-64 and ARM64 on GitHub Container Registry: `ghcr.io/oddomens/coffer`, `coffer-media` and `coffer-samba`.
 
-[Unreleased]: https://github.com/OddOmens/Coffer/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/OddOmens/Coffer/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/OddOmens/Coffer/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/OddOmens/Coffer/releases/tag/v0.4.0
