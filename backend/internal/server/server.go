@@ -82,9 +82,18 @@ func New(o Options) (*Server, error) {
 		return nil, err
 	}
 	if !o.Worker {
-		_ = os.RemoveAll(filepath.Join(o.Config.DataDir, "dav-tmp"))
+		cleanUploadDir(o.Config.UploadDir())
 	}
 	return s, nil
+}
+
+// cleanUploadDir removes uploads cut off by a restart. Only Coffer's own
+// buffer files go: the folder may be a configured one on a shared drive.
+func cleanUploadDir(dir string) {
+	old, _ := filepath.Glob(filepath.Join(dir, "put-*"))
+	for _, f := range old {
+		_ = os.Remove(f)
+	}
 }
 
 // Close releases every drive.

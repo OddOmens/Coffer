@@ -295,6 +295,7 @@ See `.env.example`. Key variables:
 | --- | --- | --- |
 | `COFFER_VERSION` | `latest` | Image tag to run (`latest`, `0.3.0`, `0.3`) |
 | `COFFER_FILES_DIR` / `COFFER_DATA_DIR` | — | Main drive and app data (database, index, key). **Back up the data folder.** |
+| `COFFER_UPLOAD_TMP_DIR` | data folder's `dav-tmp` | Container path where WebDAV uploads are buffered before they're stored. Point it at a mounted storage drive to keep that traffic off the system disk; if the folder can't be created (drive not mounted), uploads fail instead of falling back |
 | `COFFER_PUBLIC_URL` | — | Base URL for share links |
 | `COFFER_TRUSTED_PROXIES` | — | Proxies allowed to report the visitor's address on 8081, as exact addresses (the bundled tunnel is already trusted) |
 | `COFFER_APP_TRUSTED_PROXIES` | — | The same for a reverse proxy in front of 8080 |

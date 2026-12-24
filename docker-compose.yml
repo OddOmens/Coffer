@@ -54,6 +54,7 @@ services:
       COFFER_LOG_LEVEL: ${COFFER_LOG_LEVEL:-info}
       COFFER_UPDATE_CHECK: ${COFFER_UPDATE_CHECK:-true}
       COFFER_METRICS_TOKEN: ${COFFER_METRICS_TOKEN:-}
+      COFFER_UPLOAD_TMP_DIR: ${COFFER_UPLOAD_TMP_DIR:-}
     volumes:
       - ${COFFER_DATA_DIR:-./data}:/data
       - ${COFFER_FILES_DIR:?set COFFER_FILES_DIR in .env}:/srv/files

@@ -4,6 +4,10 @@ All notable changes to Coffer. Versions follow [semantic versioning](https://sem
 
 ## [Unreleased]
 
+### Added
+
+- **`COFFER_UPLOAD_TMP_DIR`** sets where WebDAV uploads are buffered before they're stored, so that traffic can stay off a small system disk. If the folder can't be created, for example because its drive isn't mounted, the upload fails rather than falling back to the data folder. On start-up Coffer removes only its own leftover upload files from it.
+
 ## [0.4.1] - 2026-12-04
 
 ### Security

@@ -338,3 +338,55 @@ func TestDavServesScriptsAsBytes(t *testing.T) {
 		t.Fatal("WebDAV file response is not sandboxed")
 	}
 }
+
+// COFFER_UPLOAD_TMP_DIR moves WebDAV upload buffering off the data disk. A
+// folder that can't be made (a drive that didn't mount) fails the upload
+// rather than falling back to the data folder.
+func TestWebDAVUploadTmpDir(t *testing.T) {
+	e := newEnv(t)
+	dav := davClient(t, e, "admin")
+	drive := filepath.Join(t.TempDir(), "unmounted")
+	e.srv.cfg.UploadTmpDir = filepath.Join(drive, ".coffer-upload-tmp")
+	// A plain file where the drive should be: the folder can't be made,
+	// even as root.
+	if err := os.WriteFile(drive, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	resp, _ := dav("PUT", "/dav/Files/projects/a.txt", []byte("one"))
+	if resp.StatusCode < 400 {
+		t.Fatalf("PUT with no upload folder: %d", resp.StatusCode)
+	}
+	if _, err := os.Stat(filepath.Join(e.srv.cfg.DataDir, "dav-tmp")); err == nil {
+		t.Fatal("fell back to the data folder")
+	}
+	if err := os.Remove(drive); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(drive, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	resp, body := dav("PUT", "/dav/Files/projects/a.txt", []byte("one"))
+	if resp.StatusCode != 201 && resp.StatusCode != 204 {
+		t.Fatalf("PUT: %d %s", resp.StatusCode, body)
+	}
+	if b, _ := os.ReadFile(filepath.Join(e.storage, "projects/a.txt")); string(b) != "one" {
+		t.Fatalf("stored %q", b)
+	}
+	if left, _ := os.ReadDir(e.srv.cfg.UploadTmpDir); len(left) != 0 {
+		t.Fatalf("buffer files left behind: %v", left)
+	}
+	if _, err := os.Stat(filepath.Join(e.srv.cfg.DataDir, "dav-tmp")); err == nil {
+		t.Fatal("data folder used for buffering")
+	}
+
+	// Start-up tidying removes only Coffer's own buffer files.
+	os.WriteFile(filepath.Join(e.srv.cfg.UploadTmpDir, "put-123"), []byte("cut off"), 0o600)
+	os.WriteFile(filepath.Join(e.srv.cfg.UploadTmpDir, "keep.txt"), []byte("not ours"), 0o600)
+	cleanUploadDir(e.srv.cfg.UploadDir())
+	if _, err := os.Stat(filepath.Join(e.srv.cfg.UploadTmpDir, "put-123")); err == nil {
+		t.Fatal("stale buffer kept")
+	}
+	if _, err := os.Stat(filepath.Join(e.srv.cfg.UploadTmpDir, "keep.txt")); err != nil {
+		t.Fatal("removed a file that isn't Coffer's")
+	}
+}

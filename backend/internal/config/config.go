@@ -8,6 +8,7 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -24,6 +25,11 @@ type Config struct {
 
 	DataDir    string
 	StorageDir string
+	// UploadTmpDir is where WebDAV uploads are buffered before they're
+	// stored; DataDir/dav-tmp when empty. Point it at a folder on a storage
+	// drive to keep upload traffic off the data disk. Only Coffer's own
+	// put-* files in it are ever removed.
+	UploadTmpDir string
 	// SecretKey overrides the generated key file (base64 or hex, >= 32 bytes).
 	SecretKey string
 
@@ -65,6 +71,7 @@ func Load() (*Config, error) {
 		PublicURL:      strings.TrimRight(env("COFFER_PUBLIC_URL", ""), "/"),
 		DataDir:        env("COFFER_DATA_DIR", "/data"),
 		StorageDir:     env("COFFER_STORAGE_DIR", "/srv/files"),
+		UploadTmpDir:   env("COFFER_UPLOAD_TMP_DIR", ""),
 		SecretKey:      env("COFFER_SECRET_KEY", ""),
 		AdminUser:      env("COFFER_ADMIN_USER", "admin"),
 		AdminPassword:  env("COFFER_ADMIN_PASSWORD", ""),
@@ -111,10 +118,21 @@ func Load() (*Config, error) {
 			errs = append(errs, errors.New("COFFER_PUBLIC_URL must be an absolute http(s) URL"))
 		}
 	}
+	if c.UploadTmpDir != "" && !filepath.IsAbs(c.UploadTmpDir) {
+		errs = append(errs, errors.New("COFFER_UPLOAD_TMP_DIR must be an absolute path"))
+	}
 	if c.SessionIdle > c.SessionMax {
 		c.SessionIdle = c.SessionMax
 	}
 	return c, errors.Join(errs...)
+}
+
+// UploadDir is the folder WebDAV uploads are buffered in.
+func (c *Config) UploadDir() string {
+	if c.UploadTmpDir != "" {
+		return filepath.Clean(c.UploadTmpDir)
+	}
+	return filepath.Join(c.DataDir, "dav-tmp")
 }
 
 // AppAllowed reports whether ip may use the full app.

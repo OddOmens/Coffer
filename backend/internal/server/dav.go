@@ -363,7 +363,7 @@ func (f *davFS) OpenFile(ctx context.Context, name string, flag int, _ os.FileMo
 		if err := files.ValidName(path.Base(p)); err != nil {
 			return nil, fs.ErrPermission
 		}
-		dir := filepath.Join(f.s.cfg.DataDir, "dav-tmp")
+		dir := f.s.cfg.UploadDir()
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return nil, err
 		}
@@ -444,12 +444,16 @@ func (d *davDir) Readdir(count int) ([]fs.FileInfo, error) {
 	return out, nil
 }
 
-// davTmpRoom returns how many bytes WebDAV uploads may still buffer on
-// Coffer's data disk, keeping max(2 GB, 5%) of it free, or -1 when unknown.
+// davTmpRoom returns how many bytes WebDAV uploads may still buffer on the
+// disk holding the upload folder, keeping max(2 GB, 5%) of it free, or -1
+// when unknown.
 func (s *Server) davTmpRoom() int64 {
 	var st syscall.Statfs_t
-	if err := syscall.Statfs(s.cfg.DataDir, &st); err != nil {
-		return -1
+	dir := s.cfg.UploadDir()
+	if err := syscall.Statfs(dir, &st); err != nil {
+		if err := syscall.Statfs(filepath.Dir(dir), &st); err != nil {
+			return -1
+		}
 	}
 	free, total := int64(st.Bavail)*st.Bsize, int64(st.Blocks)*st.Bsize
 	return max(0, free-max(2<<30, total/20))
